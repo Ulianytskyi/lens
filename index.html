@@ -1,0 +1,185 @@
+<!doctype html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Lens">
+<meta name="theme-color" content="#000000">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="manifest" href="manifest.webmanifest">
+<title>Lens</title>
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<div id="app">
+
+  <!-- LOADING -->
+  <section id="screen-loading" class="screen active">
+    <div class="loading-box">
+      <img src="icons/icon-192.png" alt="" class="loading-icon">
+      <div class="spinner"></div>
+      <div class="loading-text" id="loadingText">Завантаження…</div>
+    </div>
+  </section>
+
+  <!-- CAMERA -->
+  <section id="screen-camera" class="screen">
+    <header class="cam-top">
+      <button class="icon-btn" id="btnFlash" aria-label="Спалах" style="visibility:hidden">
+        <svg viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8z"/></svg>
+      </button>
+      <div class="cam-title" id="camTitle"></div>
+      <span class="icon-btn-spacer"></span>
+    </header>
+
+    <div class="viewport" id="viewport">
+      <video id="video" playsinline muted autoplay></video>
+      <canvas id="overlay"></canvas>
+      <div class="hint" id="hint"></div>
+      <div class="cam-error" id="camError" hidden>
+        <p>Немає доступу до камери.</p>
+        <p class="small">Дозвольте доступ до камери в Параметри → Safari → Камера, або імпортуйте фото з галереї.</p>
+        <button class="pill" id="btnRetryCam">Спробувати ще</button>
+      </div>
+      <div class="shutter-flash" id="shutterFlash"></div>
+    </div>
+
+    <footer class="cam-bottom">
+      <div class="modes-wrap" id="modesWrap"><div class="modes" id="modes"></div></div>
+      <div class="cam-controls">
+        <button class="round-btn" id="btnImport" aria-label="Імпорт з галереї">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m3.5 18 5.5-6 4 4 3-3 4.5 5"/></svg>
+        </button>
+        <button class="shutter" id="btnShutter" aria-label="Зняти"><span></span></button>
+        <button class="thumb-btn" id="btnThumb" aria-label="Переглянути" hidden>
+          <img id="thumbImg" alt="">
+          <span class="badge" id="thumbBadge">1</span>
+        </button>
+        <span class="thumb-spacer" id="thumbSpacer"></span>
+      </div>
+    </footer>
+    <input type="file" id="fileInput" accept="image/*" multiple hidden>
+  </section>
+
+  <!-- REVIEW -->
+  <section id="screen-review" class="screen">
+    <header class="bar">
+      <button class="text-btn" id="btnReviewBack">
+        <svg viewBox="0 0 24 24" class="chev"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <button class="bar-title" id="pageIndicator">1 / 1</button>
+      <span class="icon-btn-spacer"></span>
+    </header>
+    <div class="pager" id="pager"></div>
+    <div class="filter-sheet" id="filterSheet">
+      <div class="filter-list" id="filterList"></div>
+    </div>
+    <footer class="review-tools">
+      <div class="tools">
+        <button class="tool" id="toolAdd"><svg viewBox="0 0 24 24"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h2l1.5-2h6l1.5 2h2A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><path d="M12 10v6M9 13h6"/></svg><span>Додати</span></button>
+        <button class="tool" id="toolFilters"><svg viewBox="0 0 24 24"><circle cx="9" cy="9" r="5"/><circle cx="15" cy="9" r="5"/><circle cx="12" cy="15" r="5"/></svg><span>Фільтри</span></button>
+        <button class="tool" id="toolCrop"><svg viewBox="0 0 24 24"><path d="M6 2v14a2 2 0 0 0 2 2h14"/><path d="M2 6h14a2 2 0 0 1 2 2v14"/></svg><span>Обрізати</span></button>
+        <button class="tool" id="toolRotate"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg><span>Повернути</span></button>
+        <button class="tool" id="toolDelete"><svg viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/></svg><span>Видалити</span></button>
+        <button class="tool" id="toolPages"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Сторінки</span></button>
+      </div>
+      <button class="done-btn" id="btnDone">Готово <span id="doneCount">(1)</span></button>
+    </footer>
+  </section>
+
+  <!-- CROP -->
+  <section id="screen-crop" class="screen">
+    <header class="bar">
+      <button class="text-btn" id="btnCropCancel">Скасувати</button>
+      <div class="bar-title static">Обрізати</div>
+      <button class="text-btn accent" id="btnCropDone">Готово</button>
+    </header>
+    <div class="crop-stage" id="cropStage">
+      <div class="crop-inner" id="cropInner">
+        <img id="cropImg" alt="">
+        <svg id="cropSvg"></svg>
+      </div>
+      <div class="loupe" id="loupe"><div class="loupe-cross"></div></div>
+    </div>
+    <footer class="crop-tools">
+      <button class="pill ghost" id="btnCropAuto">Авто</button>
+      <button class="pill ghost" id="btnCropFull">Весь кадр</button>
+    </footer>
+  </section>
+
+  <!-- PAGES (reorder) -->
+  <section id="screen-pages" class="screen">
+    <header class="bar">
+      <span class="icon-btn-spacer"></span>
+      <div class="bar-title static">Сторінки</div>
+      <button class="text-btn accent" id="btnPagesDone">Готово</button>
+    </header>
+    <p class="pages-hint">Утримуйте сторінку й перетягніть, щоб змінити порядок</p>
+    <div class="pages-grid" id="pagesGrid"></div>
+  </section>
+
+  <!-- EXPORT -->
+  <section id="screen-export" class="screen">
+    <header class="bar">
+      <button class="text-btn" id="btnExportBack">
+        <svg viewBox="0 0 24 24" class="chev"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="bar-title static">Експорт</div>
+      <span class="icon-btn-spacer"></span>
+    </header>
+    <div class="export-body">
+      <label class="field-label" for="titleInput">Назва</label>
+      <input id="titleInput" class="field" type="text" autocomplete="off" enterkeyhint="done">
+      <div class="field-label">Зберегти в</div>
+      <div class="export-row selected">
+        <div class="export-icon">
+          <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2.5"/><circle cx="8.5" cy="9.5" r="1.8"/><path d="m3.5 18 5.5-6 4 4 3-3 4.5 5"/></svg>
+        </div>
+        <div class="export-text">
+          <div>Фото</div>
+          <div class="small" id="exportSub">JPEG · 1 зображення</div>
+        </div>
+        <svg viewBox="0 0 24 24" class="check"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+      </div>
+      <p class="export-note">Після натискання «Зберегти» відкриється меню iOS — оберіть «Зберегти зображення».</p>
+    </div>
+    <div class="export-foot">
+      <button class="done-btn wide" id="btnSave">Зберегти</button>
+    </div>
+  </section>
+
+  <!-- FALLBACK SAVE -->
+  <section id="screen-manual" class="screen">
+    <header class="bar">
+      <button class="text-btn" id="btnManualBack">
+        <svg viewBox="0 0 24 24" class="chev"><path d="M15 5l-7 7 7 7"/></svg>
+      </button>
+      <div class="bar-title static">Збереження</div>
+      <button class="text-btn accent" id="btnManualDone">Готово</button>
+    </header>
+    <p class="pages-hint">Натисніть і утримуйте зображення → «Зберегти у Фото»</p>
+    <div class="manual-list" id="manualList"></div>
+  </section>
+</div>
+
+<div class="dialog-backdrop" id="dialog" hidden>
+  <div class="dialog">
+    <div class="dialog-title" id="dialogTitle"></div>
+    <div class="dialog-msg" id="dialogMsg"></div>
+    <div class="dialog-btns">
+      <button id="dialogCancel">Скасувати</button>
+      <button id="dialogOk" class="destructive">OK</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+<div class="busy" id="busy" hidden><div class="spinner"></div></div>
+
+<script src="app.js"></script>
+<script async src="opencv.js" onload="window.__cvScriptLoaded=true" onerror="window.__cvScriptError=true"></script>
+</body>
+</html>
